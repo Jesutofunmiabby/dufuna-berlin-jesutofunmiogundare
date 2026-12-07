@@ -1,5 +1,7 @@
 package com.dufuna.berlin.jesutofunmiogundare.lekki;
 
+import com.dufuna.berlin.jesutofunmiogundare.lekki.repository.SimpleLekkiPropertyRepository;
+import com.dufuna.berlin.jesutofunmiogundare.lekki.repository.SimpleLekkiPropertyRepositoryImpl;
 import com.dufuna.berlin.jesutofunmiogundare.model.LekkiProperty;
 import com.dufuna.berlin.jesutofunmiogundare.service.LekkiPropertyService;
 import com.dufuna.berlin.jesutofunmiogundare.service.MockLekkiPropertyService;
@@ -9,7 +11,9 @@ import java.time.LocalDate;
 public class MockLekkiPropertyApp {
 
     public static void main(String[] args) {
-        LekkiPropertyService service = new MockLekkiPropertyService();
+        // Create the repository here and pass it in through the service's constructor.
+        SimpleLekkiPropertyRepository repository = new SimpleLekkiPropertyRepositoryImpl();
+        LekkiPropertyService service = new MockLekkiPropertyService(repository);
 
         // The details that differ between the properties.
         String[] addresses = {
@@ -47,6 +51,29 @@ public class MockLekkiPropertyApp {
         System.out.println("After:  " + service.getProperty("LK-002"));
 
         // Still the same number of records: replaced, not added.
+        System.out.println("Total properties: " + service.getProperties().size());
+
+        // Look up an id that was never saved; getProperty returns null for it.
+        System.out.println("--- Looking up LK-999 ---");
+        LekkiProperty missing = service.getProperty("LK-999");
+        if (missing == null) {
+            System.out.println("Property LK-999 not found");
+        } else {
+            System.out.println(missing);
+        }
+
+        // Bad input is rejected: catch the exception so the app keeps running.
+        System.out.println("--- Rejecting bad input ---");
+        try {
+            service.saveProperty(createProperty(null, addresses[0], "Duplex", 4));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Save rejected: " + e.getMessage());
+        }
+        try {
+            service.updateProperty(createProperty("LK-999", addresses[0], "Duplex", 4));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Update rejected: " + e.getMessage());
+        }
         System.out.println("Total properties: " + service.getProperties().size());
     }
 

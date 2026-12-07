@@ -8,6 +8,7 @@ import java.util.List;
 public interface SimpleLekkiPropertyRepository {
 
     // Store a property, using its id as the key.
+    // Throws IllegalArgumentException if the property or its id is null.
     void save(LekkiProperty property);
 
     // Find one property by its id; returns null if there is no match.
@@ -17,5 +18,6 @@ public interface SimpleLekkiPropertyRepository {
     List<LekkiProperty> findAll();
 
     // Replace the existing record that has the same id.
+    // Throws IllegalArgumentException if no record with that id exists.
     void update(LekkiProperty property);
 }

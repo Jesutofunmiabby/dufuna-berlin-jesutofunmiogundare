@@ -10,7 +10,19 @@ import java.util.List;
 public class MockLekkiPropertyService implements LekkiPropertyService {
 
     // Typed as the interface, so the storage class can be swapped later.
-    private final SimpleLekkiPropertyRepository repository = new SimpleLekkiPropertyRepositoryImpl();
+    private final SimpleLekkiPropertyRepository repository;
+
+    // The repository is passed in through the constructor instead of being
+    // created inside this class. The caller chooses which storage to use, so a
+    // test can pass in a fake repository without changing this class.
+    public MockLekkiPropertyService(SimpleLekkiPropertyRepository repository) {
+        this.repository = repository;
+    }
+
+    // Convenience constructor: uses the default in-memory repository.
+    public MockLekkiPropertyService() {
+        this(new SimpleLekkiPropertyRepositoryImpl());
+    }
 
     // Save, then return the same property.
     @Override
@@ -31,7 +43,7 @@ public class MockLekkiPropertyService implements LekkiPropertyService {
         return repository.findAll();
     }
 
-    // Replace the record, then read it back (null if that id was never saved).
+    // Replace the record, then read it back (the repository throws if the id was never saved).
     @Override
     public LekkiProperty updateProperty(LekkiProperty property) {
         repository.update(property);

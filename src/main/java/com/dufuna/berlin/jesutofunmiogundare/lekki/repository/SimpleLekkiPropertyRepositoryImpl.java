@@ -14,8 +14,13 @@ public class SimpleLekkiPropertyRepositoryImpl implements SimpleLekkiPropertyRep
     private final Map<String, LekkiProperty> properties = new HashMap<>();
 
     // put stores the property under its id.
+    // Throwing an exception stops the method at once and hands the error back
+    // to the caller, so a null property or a null id is never stored.
     @Override
     public void save(LekkiProperty property) {
+        if (property == null || property.getPropertyId() == null) {
+            throw new IllegalArgumentException("Cannot save: property and its id must not be null");
+        }
         properties.put(property.getPropertyId(), property);
     }
 
@@ -31,9 +36,14 @@ public class SimpleLekkiPropertyRepositoryImpl implements SimpleLekkiPropertyRep
         return new ArrayList<>(properties.values());
     }
 
-    // replace only swaps a record that already exists; it never adds a new one.
+    // Update only replaces a record that already exists. If the id is not in
+    // the map, throw so the caller knows nothing was updated.
     @Override
     public void update(LekkiProperty property) {
+        if (property == null || !properties.containsKey(property.getPropertyId())) {
+            throw new IllegalArgumentException("Cannot update: no property found with id "
+                    + (property == null ? "null" : property.getPropertyId()));
+        }
         properties.replace(property.getPropertyId(), property);
     }
 }
