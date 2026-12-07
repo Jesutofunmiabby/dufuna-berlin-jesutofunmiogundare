@@ -3,10 +3,10 @@ package com.dufuna.berlin.jesutofunmiogundare.collections;
 import com.dufuna.berlin.jesutofunmiogundare.model.LekkiProperty;
 
 import java.time.LocalDate;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -29,6 +29,7 @@ import java.util.TreeSet;
 public class CollectionsDemo {
 
     public static void main(String[] args) {
+        javaBasicsDemo();
         arrayListDemo();
         hashSetDemo();
         treeSetDemo();
@@ -38,6 +39,44 @@ public class CollectionsDemo {
         // The part that connects to my own project
         List<LekkiProperty> properties = lekkiPropertyListDemo();
         lekkiPropertyMapDemo(properties);
+        lekkiPropertySetDemo();
+    }
+
+    /**
+     * Practice with core java.lang classes: String, Object, Exception and System.
+     */
+    private static void javaBasicsDemo() {
+        System.out.println("=== Core classes: String, Object, Exception, System ===");
+
+        // String: text, with built-in methods for working with it.
+        String area = "Lekki Phase 1";
+        System.out.println("String: \"" + area + "\"");
+        System.out.println(" - length(): " + area.length());              // number of characters
+        System.out.println(" - toUpperCase(): " + area.toUpperCase());    // a new, upper-case copy
+        System.out.println(" - contains(\"Phase\"): " + area.contains("Phase")); // is this text inside?
+        System.out.println(" - replace(\"1\", \"2\"): " + area.replace("1", "2")); // a copy with text swapped
+
+        // Object: the parent of every Java class, so every object has these methods.
+        Object first = new Object();
+        Object second = new Object();
+        System.out.println("Object toString(): " + first);                  // class name + hash code
+        System.out.println("Object getClass(): " + first.getClass().getName()); // the object's class
+        System.out.println("first.equals(second): " + first.equals(second)); // false: two different objects
+        System.out.println("first.equals(first): " + first.equals(first));   // true: same object
+
+        // Exception: try runs code that may fail; catch handles the error so the program keeps going.
+        try {
+            int bedrooms = Integer.parseInt("four"); // "four" is not a number, so this throws
+            System.out.println("Parsed: " + bedrooms); // skipped, because the line above failed
+        } catch (NumberFormatException e) {
+            System.out.println("Exception caught: " + e.getMessage());
+        }
+
+        // System: gives access to the program's environment.
+        System.out.println("System.getProperty(\"java.version\"): " + System.getProperty("java.version")); // Java version running
+        System.out.println("System.currentTimeMillis(): " + System.currentTimeMillis()); // ms since 1 Jan 1970
+        System.err.println("System.err: this line goes to the error stream"); // separate output for errors
+        System.out.println();
     }
 
     /**
@@ -147,15 +186,17 @@ public class CollectionsDemo {
     /**
      * Queue holds items waiting their turn: First-In-First-Out (FIFO),
      * like people in a line at the bank.
-     * LinkedList implements the Queue interface, so we can use it as one.
+     * ArrayDeque implements the Queue interface. It is the usual choice over
+     * LinkedList: it stores items in one array instead of a separate linked
+     * node per item, so it uses less memory and is faster.
      * - offer() adds to the back of the line.
      * - poll()  removes and returns the item at the front (or null if empty).
      * - peek()  looks at the front item without removing it.
      */
     private static void queueDemo() {
-        System.out.println("=== Queue (LinkedList used as a Queue) ===");
+        System.out.println("=== Queue (ArrayDeque used as a Queue) ===");
 
-        Queue<String> viewingRequests = new LinkedList<>();
+        Queue<String> viewingRequests = new ArrayDeque<>();
         viewingRequests.offer("Ada");
         viewingRequests.offer("Bola");
         viewingRequests.offer("Chidi");
@@ -216,14 +257,47 @@ public class CollectionsDemo {
         // Direct lookup by id, no loop needed
         String idToFind = "LP-003";
         LekkiProperty found = propertiesById.get(idToFind);
-        System.out.println("Lookup " + idToFind + " -> " + found.getType()
-                + " at " + found.getAddress() + ", owner " + found.getOwner());
+        // get() returns null if the id is missing, so check first to avoid a NullPointerException.
+        if (found != null) {
+            System.out.println("Lookup " + idToFind + " -> " + found.getType()
+                    + " at " + found.getAddress() + ", owner " + found.getOwner());
+        } else {
+            System.out.println("Lookup " + idToFind + " -> not found");
+        }
 
         // An id that does not exist returns null, so check before using it
         String missingId = "LP-999";
         LekkiProperty missing = propertiesById.get(missingId);
         System.out.println("Lookup " + missingId + " -> "
                 + (missing == null ? "not found" : missing.getAddress()));
+        System.out.println();
+    }
+
+    /**
+     * Put a duplicate LekkiProperty into a Set to see equals()/hashCode() at work.
+     *
+     * A HashSet uses hashCode() and equals() to decide if two objects are the same.
+     * LekkiProperty compares by propertyId, so two separate objects with the same
+     * id count as one property and the Set keeps only the first.
+     */
+    private static void lekkiPropertySetDemo() {
+        System.out.println("=== Duplicate LekkiProperty in a HashSet ===");
+
+        // Two separate objects built with exactly the same values.
+        LekkiProperty original = createProperty("LP-005", "2 Admiralty Road, Lekki Phase 1", "Duplex", 4, "Mr. Adeyemi");
+        LekkiProperty duplicate = createProperty("LP-005", "2 Admiralty Road, Lekki Phase 1", "Duplex", 4, "Mr. Adeyemi");
+
+        System.out.println("Same object in memory (==)? " + (original == duplicate)); // false: two objects
+        System.out.println("Equal by equals()? " + original.equals(duplicate));       // true: same propertyId
+        System.out.println("Same hashCode()? " + (original.hashCode() == duplicate.hashCode()));
+
+        Set<LekkiProperty> uniqueProperties = new HashSet<>();
+        uniqueProperties.add(original);
+        boolean added = uniqueProperties.add(duplicate); // false: the Set sees it as already there
+        System.out.println("Was the duplicate added? " + added);
+
+        // Size 1 proves the overridden equals()/hashCode() are what the Set uses.
+        System.out.println("Set size after adding both: " + uniqueProperties.size());
         System.out.println();
     }
 
