@@ -8,6 +8,9 @@ import org.springframework.core.annotation.Order;
 
 import java.math.BigDecimal;
 
+/**
+ * Starts the tax calculator as a Spring Boot application.
+ */
 // @SpringBootApplication turns on three things:
 //  - auto-configuration (e.g. sees H2 + JPA on the classpath and sets up the database),
 //  - component scanning of this package (finds @Service, @Component, repositories),
@@ -15,6 +18,11 @@ import java.math.BigDecimal;
 @SpringBootApplication
 public class TaxApplication {
 
+    /**
+     * Runs the application.
+     *
+     * @param args command line arguments (not used)
+     */
     public static void main(String[] args) {
         // Starts the Spring container, which creates and wires all the beans.
         SpringApplication.run(TaxApplication.class, args);

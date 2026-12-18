@@ -7,6 +7,9 @@ import jakarta.persistence.Id;
 
 import java.math.BigDecimal;
 
+/**
+ * One tax bracket: a range of income and the rate that applies to it.
+ */
 // @Entity: JPA stores each TaxBracket object as one row in a TAX_BRACKET table.
 @Entity
 public class TaxBracket {
@@ -33,28 +36,40 @@ public class TaxBracket {
     protected TaxBracket() {
     }
 
+    /**
+     * Creates a bracket.
+     *
+     * @param lowerBound the rate applies to income above this amount
+     * @param upperBound the last amount in the bracket, or null for no upper limit
+     * @param rate the tax rate as a fraction, e.g. 0.19 for 19%
+     */
     public TaxBracket(BigDecimal lowerBound, BigDecimal upperBound, BigDecimal rate) {
         this.lowerBound = lowerBound;
         this.upperBound = upperBound;
         this.rate = rate;
     }
 
+    /** Returns the database id, or null if the bracket is not saved yet. */
     public Long getId() {
         return id;
     }
 
+    /** Returns the amount above which the rate applies. */
     public BigDecimal getLowerBound() {
         return lowerBound;
     }
 
+    /** Returns the last amount in the bracket, or null for no upper limit. */
     public BigDecimal getUpperBound() {
         return upperBound;
     }
 
+    /** Returns the tax rate as a fraction. */
     public BigDecimal getRate() {
         return rate;
     }
 
+    /** Returns a readable description of the bracket. */
     @Override
     public String toString() {
         return "TaxBracket{over " + lowerBound

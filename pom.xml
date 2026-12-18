@@ -38,7 +38,7 @@
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
-        <!-- H2: a small database that lives in memory while the app runs. -->
+        <!-- H2: a small database, saved to a file for the app and in memory for the tests. -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>

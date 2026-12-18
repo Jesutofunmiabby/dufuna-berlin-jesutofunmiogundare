@@ -7,6 +7,9 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * Stores the tax brackets at startup if the database has none.
+ */
 // Runs once when the app starts and stores the brackets in the H2 database.
 // @Order(1) makes it run before the example calculation (which is @Order(2)).
 @Component
@@ -15,19 +18,35 @@ public class TaxBracketSeeder implements CommandLineRunner {
 
     private final TaxBracketRepository repository;
 
+    /**
+     * Creates the seeder.
+     *
+     * @param repository where the tax brackets are stored
+     */
     // Constructor injection again: Spring passes in the repository.
     public TaxBracketSeeder(TaxBracketRepository repository) {
         this.repository = repository;
     }
 
+    /**
+     * Seeds the brackets, but only when the table is empty.
+     *
+     * @param args command line arguments (not used)
+     */
     @Override
     public void run(String... args) {
-        // Only seed an empty table, so brackets are never stored twice.
+        // The database file survives restarts, so count the stored rows first:
+        // only an empty table is seeded, and brackets are never stored twice.
         if (repository.count() == 0) {
             repository.saveAll(australianResidentBrackets());
         }
     }
 
+    /**
+     * Builds the Australian resident tax brackets.
+     *
+     * @return the brackets, lowest first
+     */
     // Australian resident rates. Each lower bound is the amount the rate starts
     // ABOVE: "$18,201 to $37,000 at 19%" means 19c for each $1 over $18,200.
     public static List<TaxBracket> australianResidentBrackets() {

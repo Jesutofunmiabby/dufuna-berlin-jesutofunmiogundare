@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -23,7 +24,7 @@ class TaxCalculatorServiceTest {
                 .thenReturn(TaxBracketSeeder.australianResidentBrackets());
 
         // Constructor injection makes this easy: we pass the fake in ourselves.
-        service = new TaxCalculatorService(repository);
+        service = new TaxCalculatorServiceImpl(repository);
     }
 
     // Helper: calculate tax for an income given as text, e.g. "37000".
@@ -78,5 +79,16 @@ class TaxCalculatorServiceTest {
     @Test
     void nullIncomeThrows() {
         assertThrows(IllegalArgumentException.class, () -> service.calculateTax(null));
+    }
+
+    @Test
+    void emptyBracketsThrows() {
+        TaxBracketRepository emptyRepository = mock(TaxBracketRepository.class);
+        when(emptyRepository.findAllByOrderByLowerBoundAsc()).thenReturn(List.of());
+        TaxCalculatorService unseededService = new TaxCalculatorServiceImpl(emptyRepository);
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> unseededService.calculateTax(new BigDecimal("50000")));
+        assertEquals("No tax brackets configured", exception.getMessage());
     }
 }
